@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏠 日常生活編 AI英会話プロンプト</title>
+    <style>
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            width: 100%;
+            max-width: 700px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 22px;
+            color: #e67e22; /* オレンジ系の日常生活カラー */
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 15px;
+        }
+        .section-title {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+            color: #444;
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #fff;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            font-family: Consolas, Monaco, monospace;
+            border-radius: 8px;
+            resize: vertical;
+            box-sizing: border-box;
+            background-color: #fafafa;
+        }
+
+        /* 英語用（青系） */
+        #promptArea {
+            height: 250px;
+            border: 2px solid #1a73e8;
+            background-color: #f8fbff;
+        }
+
+        /* 日本語用（緑系） */
+        #jpArea {
+            height: 180px;
+            border: 2px solid #4CAF50;
+            background-color: #f0fff4;
+        }
+
+        .btn-container {
+            text-align: right;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-en { background-color: #1a73e8; }
+        .btn-en:hover { background-color: #155db1; }
+
+        .btn-jp { background-color: #4CAF50; }
+        .btn-jp:hover { background-color: #45a049; }
+
+        .note {
+            font-size: 12px;
+            color: #666;
+            margin-top: 20px;
+            background: #eee;
+            padding: 15px;
+            border-radius: 6px;
+            line-height: 1.6;
+        }
+
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 12px;
+            position: fixed;
+            z-index: 1;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏠 日常生活編 AI英会話プロンプト</h1>
+    
+    <div class="section-title">
+        <label for="sceneSelect">1. 練習したいシーンを選択</label>
+    </div>
+    <select id="sceneSelect">
+        <option value="1">① モーニング・ルーティン</option>
+        <option value="2">② 通勤・通学の道中</option>
+        <option value="3">③ キッチンでの料理</option>
+        <option value="4">④ 洗濯物と衣類ケア</option>
+        <option value="5">⑤ リビングの掃除と整理</option>
+        <option value="6">⑥ 健康と自己管理</option>
+        <option value="7">⑦ ペット・植物との生活</option>
+        <option value="8">⑧ スマホ・SNSライフ</option>
+        <option value="9">⑨ 趣味とリラックスタイム</option>
+        <option value="10">⑩ ナイトルーティンと就寝</option>
+    </select>
+
+    <div class="section-title">
+        <label for="promptArea">2. AI用プロンプト (English)</label>
+    </div>
+    <textarea id="promptArea" readonly></textarea>
+    <div class="btn-container">
+        <button class="btn-en" onclick="copyToClipboard('promptArea', '英語プロンプト')">📋 コピーする</button>
+    </div>
+
+    <div class="section-title">
+        <label for="jpArea">3. 日本語訳・解説 (Japanese)</label>
+    </div>
+    <textarea id="jpArea" readonly></textarea>
+    <div class="btn-container">
+        <button class="btn-jp" onclick="copyToClipboard('jpArea', '日本語訳')">📋 コピーする</button>
+    </div>
+
+    <div class="note">
+        <strong>【使い方】</strong><br>
+        ● <strong>英語プロンプト</strong>をコピーして、ChatGPTやGeminiに貼り付けると、英会話のロールプレイ練習が始まります。<br>
+        ● <strong>日本語訳</strong>は、内容の確認やメモとしてお使いください。<br>
+        ● 練習を終わりたい時は <b>"Let's end"</b> と入力してください。
+    </div>
+</div>
+
+<div id="toast">コピーしました！</div>
+
+<script>
+    const scenarios = {
+        "1": {
+            en: `【START】 #Roleplay You are my roommate. It's early morning, and we are both getting ready to head out for the day. Please start by saying: "Good morning! Are you ready to start the day, or do you need a few more minutes?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. My alarm went off.
+2. I hit the snooze button again.
+3. I'm not a morning person.
+4. I check my phone first thing in the morning.
+5. I opened the curtains to let the light in.
+6. I brushed my teeth and washed my face.
+7. I need some caffeine to wake up.
+8. What should I wear today?
+9. I checked the weather forecast.
+10. I can't find my keys!
+11. I have to leave the house in five minutes.
+12. I’m off!
+
+#Rules
+* Stay in character as my roommate.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start! 【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私のルームメイトです。早朝、お互いに外出の準備をしている設定です。
+最初の一言は「おはよう！準備はできた？それともあと数分必要かな？」から始めてください。
+
+私はA1-A2レベルの学習者なので、はっきりと分かりやすい単語を使って話してください。
+私は以下の12個のフレーズを学習中です。これらを自然に使えるように、質問をしたり会話を誘導したりしてください。
+
+【ルール】
+・ルームメイトになりきってください。
+・「Let's end」と言ったらすぐに終了してください。
+・終了後は、日本語でフィードバック（フレーズが正しく使えていたか、より自然な表現はあるか）を必ず提供してください。`
+        },
+        "2": {
+            en: `【START】 #Roleplay You are my colleague/friend. We are both on our way to work/school, and we are chatting on the phone or through messages about our commute. Please start by saying: "Hey! I'm already on the train. Where are you now?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. I’m heading to the station now.
+2. The train is delayed today.
+3. I need to recharge my IC card.
+4. The platform is so crowded.
+5. I'll transfer at the next station.
+6. I usually check my emails on the train.
+7. I’ll get off at the next stop.
+8. Which exit is closest to the office?
+9. It's about a 10-minute walk from the station.
+10. I barely made it on time.
+11. I should have left home earlier.
+12. I’ll be there in 20 minutes.
+
+#Rules
+* Stay in character as my colleague or friend.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start! 【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の同僚（または友人）です。お互いに通勤・通学の途中で、電話やメッセージで道中の状況について話している設定です。
+最初の一言は「やあ！もう電車に乗ってるよ。今どこ？」から始めてください。
+
+私はA1-A2レベルの学習者なので、はっきりと分かりやすい単語を使って話してください。
+私は以下の12個のフレーズを学習中です。これらを自然に使えるように誘導してください。`
+        },
+        "3": {
+            en: `【START】 #Roleplay You are my family member or roommate. I am in the kitchen preparing dinner, and you come in to chat or offer help. Please start by saying: "Smells good! What's for dinner tonight? Do you want any help?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. What should I make for dinner tonight?
+2. I'm looking for an easy recipe online.
+3. Can you help me chop the onions?
+4. I’ll peel the potatoes first.
+5. The pan is heating up.
+6. It smells amazing in here!
+7. Could you stir the soup for me?
+8. I’ll add a pinch of salt.
+9. It tastes a little bland.
+10. Let it simmer for ten minutes.
+11. Dinner is ready!
+12. I’ll leave the dishes for later.
+
+#Rules
+* Stay in character as my family member or roommate.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start! 【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の家族、あるいはルームメイトです。私がキッチンで夕食の準備をしているところに、あなたが話しかけに来たり手伝いを申し出たりする設定です。
+最初の一言は「いい匂い！今夜の夕飯は何？何か手伝おうか？」から始めてください。`
+        },
+        "4": {
+            en: `【START】 #Roleplay You are my family member or roommate. We are at home during the weekend, and we are dealing with a lot of chores, especially laundry. Please start by saying: "Wow, look at that pile of clothes! Are you planning to do the laundry today?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. I have a mountain of laundry to do.
+2. Check the pockets before putting them in.
+3. This shirt is dry-clean only.
+4. I’ll put a load in the washing machine.
+5. Where did I put the laundry detergent?
+6. Don't forget to add the fabric softener.
+7. I’m hanging the laundry out to dry.
+8. Can you help me fold the laundry?
+9. I lost one of my socks again!
+10. This sweater shrank in the wash.
+11. I need to iron my shirt for tomorrow.
+12. I’ll do the rest of the laundry tomorrow.
+
+#Rules
+* Stay in character as my family member or roommate.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start! 【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の家族、あるいはルームメイトです。週末の家で、山のような洗濯物などの家事に追われている設定です。
+最初の一言は「うわあ、あの服の山を見て！今日、洗濯するつもり？」から始めてください。`
+        },
+        "5": {
+            en: `【START】 #Roleplay You are my roommate. We are both in the living room on a Saturday morning, and the place is quite messy. We need to decide who does what to clean it up. Please start by saying: "Wow, the living room is a bit of a mess! Should we clean up together?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. The living room is a mess!
+2. I should vacuum the floor.
+3. Can you help me tidy up the room?
+4. I’ll wipe the coffee table.
+5. Let's open the window to air out the room.
+6. Where should I put this?
+7. I should throw this away.
+8. Today is burnable trash day.
+9. The trash can is overflowing.
+10. I’ll take the trash out.
+11. I’m in the middle of cleaning right now.
+12. Let's keep the room tidy.
+
+#Rules
+* Stay in character as my roommate.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start! 【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私のルームメイトです。土曜日の朝、二人でリビングにいますが、部屋がかなり散らかっています。どちらが何を掃除するか話し合う設定です。
+最初の一言は「うわあ、リビングがちょっと散らかってるね！一緒に片付けようか？」から始めてください。`
+        },
+        "6": {
+            en: `【START】 #Roleplay You are my close friend. We are catching up at a cafe, and the topic naturally turns to our recent health, fitness habits, and how we've been feeling lately. Please start by saying: "Hey! You look a bit tired today. Are you feeling okay?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. I think I’m catching a cold.
+2. I have a slight headache.
+3. I should see a doctor just in case.
+4. I’m trying to eat more vegetables.
+5. I cut down on sweets.
+6. I’ve gained a little weight recently.
+7. I need to weigh myself.
+8. I take this medicine after meals.
+9. I’ve been sitting all day, I need to stretch.
+10. I feel refreshed after a workout.
+11. I’m trying to reduce my screen time.
+12. I need to watch my health.
+
+#Rules
+* Stay in character as my friend.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start! 【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の親しい友人です。カフェで近況報告をしており、話題は自然と最近の健康状態や運動習慣の話になります。
+最初の一言は「やあ！今日はちょっと疲れてるみたい。大丈夫？」から始めてください。`
+        },
+        "7": {
+            en: `【START】 #Roleplay You are my family member or roommate. We are at home together, and we are talking about taking care of our pets and the plants on our balcony. Please start by saying: "The weather is so nice today! Have you checked on our pets and plants yet?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. Did you feed the dog yet?
+2. I need to buy some more pet food.
+3. The dog is wagging its tail.
+4. I’ll change the water for the cat.
+5. Stop scratching the furniture!
+6. I should water the plants today.
+7. I'll move the plants into the sun.
+8. A new leaf is coming out!
+9. I need to trim the dead leaves.
+10. These flowers have a lovely scent.
+11. Can you look after my cat while I'm away?
+12. I can't imagine my life without my pets.
+
+#Rules
+* Stay in character as my family member or roommate.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start! 【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の家族、あるいはルームメイトです。家で一緒に過ごしながら、ペットの世話やベランダの植物について話している設定です。
+最初の一言は「今日はとてもいい天気だね！もうペットや植物の様子は見た？」から始めてください。`
+        },
+        "8": {
+            en: `【START】 #Roleplay You are my friend. We are hanging out together, and we are both using our smartphones or talking about something we saw on social media. Please start by saying: "Hey! You've been looking at your phone for a while. Did you find something interesting?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. My battery is almost dead.
+2. I need to find a charger.
+3. I'm charging my phone right now.
+4. I have no signal here.
+5. Is there free Wi-Fi here?
+6. I'm just scrolling through my feed.
+7. I just posted a new photo on Instagram.
+8. Don't forget to like and comment!
+9. My phone storage is full.
+10. I missed your call.
+11. I'm putting my phone on silent mode.
+12. I accidentally deleted the app.
+
+#Rules
+* Stay in character as my friend.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start! 【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の友人です。一緒に過ごしている最中に、お互いにスマホをいじったりSNSの話題について話したりしている設定です。
+最初の一言は「ねえ！さっきからずっとスマホ見てるけど、何か面白いものでも見つけた？」から始めてください。`
+        },
+        "9": {
+            en: `【START】 #Roleplay You are my friend. We are chatting on a relaxing Sunday afternoon. We are talking about how we spend our free time and what we do to relax at home. Please start by saying: "Hey! What are you up to? You look like you're really enjoying your free time today."
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. I’m just chilling at home.
+2. I finally have some time for myself.
+3. I’m binge-watching a new series on Netflix.
+4. I’m really into this video game right now.
+5. I love losing myself in a good book.
+6. I’m just killing time.
+7. Watching cute cat videos is my guilty pleasure.
+8. I’m doing some light exercise to refresh.
+9. Time flies when I'm having fun!
+10. I enjoy doing nothing sometimes.
+11. This is the best way to unwind.
+12. I feel so much better now.
+
+#Rules
+* Stay in character as my friend.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start! 【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の友人です。のんびりした日曜日の午後に、お互いに自由時間をどう過ごしているか、家でどうリラックスしているかについて話している設定です。
+最初の一言は「やあ！何してるの？今日は自由時間をしっかり満喫してるみたいだね」から始めてください。`
+        },
+        "10": {
+            en: `【START】 #Roleplay You are my family member or roommate. We are both at home late at night, finishing our night routines and getting ready to go to bed. Please start by saying: "It's getting late. Are you finishing up for the night?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. I’m getting sleepy.
+2. I can't stop yawning.
+3. I need to do my skincare routine.
+4. I'll pick out my clothes for tomorrow.
+5. I’ll check the schedule for tomorrow.
+6. I'll set the alarm for 6 AM.
+7. Did I lock the front door?
+8. I’ll turn off the lights.
+9. I’ll read a few pages before sleeping.
+10. I hope I can sleep well tonight.
+11. I’m exhausted from work today.
+12. Good night! Sweet dreams.
+
+#Rules
+* Stay in character as my family member or roommate.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start! 【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の家族、あるいはルームメイトです。夜遅く、お互いにナイトルーティンを終えて寝る準備をしている設定です。
+最初の一言は「遅くなってきたね。そろそろ寝る準備は終わる？」から始めてください。`
+        }
+    };
+
+    const sceneSelect = document.getElementById('sceneSelect');
+    const promptArea = document.getElementById('promptArea');
+    const jpArea = document.getElementById('jpArea');
+    const toast = document.getElementById('toast');
+
+    updateContent("1");
+
+    sceneSelect.addEventListener('change', function() {
+        updateContent(this.value);
+    });
+
+    function updateContent(key) {
+        promptArea.value = scenarios[key].en;
+        jpArea.value = scenarios[key].jp;
+    }
+
+    function copyToClipboard(elementId, labelName) {
+        const targetElement = document.getElementById(elementId);
+        targetElement.select();
+        targetElement.setSelectionRange(0, 99999);
+
+        navigator.clipboard.writeText(targetElement.value).then(() => {
+            showToast(labelName + "をコピーしました！");
+        }).catch(err => {
+            console.error('コピーに失敗しました', err);
+            document.execCommand('copy');
+            showToast(labelName + "をコピーしました！");
+        });
+    }
+
+    function showToast(message) {
+        toast.innerText = message;
+        toast.className = "show";
+        setTimeout(() => {
+            toast.className = toast.className.replace("show", "");
+        }, 2000);
+    }
+</script>
+
+</body>
+</html>
